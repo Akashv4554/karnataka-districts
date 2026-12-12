@@ -1,4 +1,5 @@
 from flask import Flask, request, render_template, redirect, url_for
+from taluk_profiles import TALUK_LOCAL_PROFILES, TALUK_PROFILES
  
 dist = {
     'bagalkote':{
@@ -153,6 +154,85 @@ dist = {
     }
  }
 
+# Use current official district names and retain the existing image/details data.
+dist['ballari'] = dist.pop('bellary')
+dist['vijayapura'] = dist.pop('bijapur')
+dist['ballari']['name'] = 'Ballari'
+dist['vijayapura']['name'] = 'Vijayapura'
+dist['vijayanagara'] = {
+    'name': 'Vijayanagara',
+    'image_path': 'images/Vijayanagara.webp',
+    'description': 'Vijayanagara is known for its historical heritage and the UNESCO World Heritage Site of Hampi. The district includes historic temples, monuments, and landscapes shaped by the Tungabhadra River.'
+}
+
+MAP_DISTRICT_KEYS = {
+    'Bagalkote': 'bagalkote',
+    'Ballari': 'ballari',
+    'Belagavi': 'belagavi',
+    'Bengaluru Rural': 'bengaluru rural',
+    'Bengaluru Urban': 'bengaluru urban',
+    'Bidar': 'bidar',
+    'Chamarajanagara': 'chamarajanagara',
+    'Chikkaballapura': 'chikkaballapura',
+    'Chikkamagaluru': 'chikkamagaluru',
+    'Chitradurga': 'chitradurga',
+    'Dakshina Kannada': 'dakshina kannada',
+    'Davangere': 'davanagere',
+    'Dharwad': 'dharwad',
+    'Gadag': 'gadag',
+    'Hassan': 'hassan',
+    'Haveri': 'haveri',
+    'Kalaburagi': 'kalaburagi',
+    'Kodagu': 'kodagu',
+    'Kolar': 'kolar',
+    'Koppal': 'koppal',
+    'Mandya': 'mandya',
+    'Mysuru': 'mysuru',
+    'Raichur': 'raichur',
+    'Ramanagara': 'ramanagara',
+    'Shivamogga': 'shivamogga',
+    'Tumakuru': 'tumakuru',
+    'Udupi': 'udupi',
+    'Uttara Kannada': 'uttara kannada',
+    'Vijayanagar': 'vijayanagara',
+    'Vijayapura': 'vijayapura',
+    'Yadgir': 'yadgir'
+}
+
+TALUKS = {
+    'bagalkote': ['Bagalkote', 'Badami', 'Bilagi', 'Hungund', 'Jamkhandi', 'Mudhol'],
+    'belagavi': ['Athani', 'Bailhongal', 'Belagavi', 'Chikkodi', 'Gokak', 'Hukkeri', 'Khanapur', 'Mudalagi', 'Nippani', 'Raybag', 'Ramdurg', 'Saundatti'],
+    'bengaluru urban': ['Anekal', 'Bengaluru North', 'Bengaluru East', 'Bengaluru South', 'Yelahanka'],
+    'bengaluru rural': ['Doddaballapur', 'Devanahalli', 'Hoskote', 'Nelamangala'],
+    'ballari': ['Ballari', 'Hadagalli', 'Hagaribommanahalli', 'Hospet', 'Hoovina Hadagali', 'Kudligi', 'Sanduru', 'Siruguppa'],
+    'bidar': ['Aurad', 'Basavakalyan', 'Bhalki', 'Bidar', 'Humnabad'],
+    'vijayapura': ['Basavana Bagewadi', 'Babaleshwar', 'Bijapur', 'Indi', 'Muddebihal', 'Sindagi', 'Tikota'],
+    'chamarajanagara': ['Chamarajanagar', 'Gundlupet', 'Kollegal', 'Hanur', 'Yelandur'],
+    'chikkaballapura': ['Chikkaballapur', 'Bagepalli', 'Chintamani', 'Gauribidanur', 'Gudibanda', 'Sidlaghatta'],
+    'chikkamagaluru': ['Chikkamagaluru', 'Kadur', 'Koppa', 'Mudigere', 'N.R. Pura', 'Sringeri', 'Tarikere'],
+    'chitradurga': ['Chitradurga', 'Challakere', 'Hiriyur', 'Holalkere', 'Hosdurga', 'Molakalmuru'],
+    'dakshina kannada': ['Bantwal', 'Belthangady', 'Mangaluru', 'Puttur', 'Sulya'],
+    'davanagere': ['Davanagere', 'Harihar', 'Harapanahalli', 'Honnali', 'Jagalur', 'Jagalur', 'Channagiri'],
+    'dharwad': ['Dharwad', 'Hubballi', 'Kalghatgi', 'Kundgol', 'Navalagund'],
+    'gadag': ['Gadag', 'Gajendragad', 'Laxmeshwar', 'Mundargi', 'Nargund', 'Ron', 'Shirahatti'],
+    'kalaburagi': ['Afzalpur', 'Aland', 'Chincholi', 'Chittapur', 'Kalaburagi', 'Jewargi', 'Sedam'],
+    'hassan': ['Alur', 'Arkalgud', 'Arsikere', 'Belur', 'Channarayapatna', 'Hassan', 'Holenarasipura', 'Sakleshpur'],
+    'haveri': ['Byadagi', 'Hanagal', 'Haveri', 'Hirekerur', 'Ranebennur', 'Savanur', 'Shiggaon'],
+    'kodagu': ['Madikeri', 'Somwarpet', 'Virajpet'],
+    'kolar': ['Bangarapet', 'Kolar', 'Malur', 'Mulbagal', 'Srinivaspur'],
+    'koppal': ['Gangavathi', 'Koppal', 'Kushtagi', 'Yelburga'],
+    'mandya': ['Krishnarajpet', 'Mandya', 'Maddur', 'Malavalli', 'Nagamangala', 'Pandavapura', 'Srirangapatna'],
+    'mysuru': ['H.D. Kote', 'Hunsur', 'Krishnarajanagara', 'Mysuru', 'Nanjangud', 'Piriyapatna', 'T.N. Pura', 'Saragur'],
+    'raichur': ['Devadurga', 'Lingsugur', 'Manvi', 'Raichur', 'Sindhanur'],
+    'ramanagara': ['Channapatna', 'Kanakapura', 'Magadi', 'Ramanagara'],
+    'shivamogga': ['Bhadravathi', 'Hosanagara', 'Sagar', 'Shikaripur', 'Shivamogga', 'Soraba', 'Thirthahalli'],
+    'tumakuru': ['Gubbi', 'Kunigal', 'Madhugiri', 'Pavagada', 'Sira', 'Tiptur', 'Tumakuru', 'Turuvekere', 'Chikkanayakanahalli', 'Koratagere'],
+    'udupi': ['Karkala', 'Kundapura', 'Udupi'],
+    'uttara kannada': ['Ankola', 'Bhatkal', 'Dandeli', 'Haliyal', 'Honnavar', 'Karwar', 'Kumta', 'Mundgod', 'Siddapur', 'Sirsi', 'Supa', 'Yellapur'],
+    'vijayanagara': ['Hagaribommanahalli', 'Hoovina Hadagali', 'Hospet', 'Kudligi', 'Kotturu', 'Sanduru'],
+    'yadgir': ['Shahapur', 'Shorapur', 'Yadgir', 'Gurumitkal', 'Hunasagi', 'Vadagera', 'Surpur']
+}
+
 app=Flask(__name__)
 
 @app.route('/',methods=['GET','POST'])
@@ -160,13 +240,39 @@ def home():
     if request.method == 'POST':
         selected_dist=request.form['dist']
         return redirect(url_for('show_dist', selected_dist=selected_dist))
-    return render_template('index.html',dist=dist)
+    map_district_names = {
+        name: dist[key]['name'] for name, key in MAP_DISTRICT_KEYS.items()
+    }
+    return render_template(
+        'index.html',
+        dist=dist,
+        map_district_keys=MAP_DISTRICT_KEYS,
+        map_district_names=map_district_names
+    )
     
 @app.route('/dist/<selected_dist>')
 def show_dist(selected_dist):
     if selected_dist not in dist:
         return "District not found", 404
-    return render_template('dist_page.html', sel_dist=dist[selected_dist])
+    taluks = TALUKS.get(selected_dist, [])
+    taluk_details = [
+        {
+            'name': taluk,
+            'profile': {
+                'en': TALUK_LOCAL_PROFILES.get(selected_dist, {}).get(taluk.lower(), {}).get('en', TALUK_PROFILES[selected_dist]),
+                'kn': TALUK_LOCAL_PROFILES.get(selected_dist, {}).get(taluk.lower(), {}).get('kn'),
+                'name_kn': TALUK_LOCAL_PROFILES.get(selected_dist, {}).get(taluk.lower(), {}).get('name_kn'),
+                'sources': TALUK_LOCAL_PROFILES.get(selected_dist, {}).get(taluk.lower(), {}).get('sources', []),
+                'is_specific': taluk.lower() in TALUK_LOCAL_PROFILES.get(selected_dist, {})
+            }
+        }
+        for taluk in taluks
+    ]
+    return render_template(
+        'dist_page.html',
+        sel_dist=dist[selected_dist],
+        taluk_details=taluk_details
+    )
     
 if __name__ == '__main__':
     import os

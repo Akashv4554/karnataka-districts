@@ -3,37 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="{{url_for('static', filename='css/dist_page.css')}}">
-     <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Cursive:wght@400..700&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+    <title>{{ sel_dist.name }} District</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dist_page.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Cursive:wght@400..700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
 </head>
 <body>
     <center>
         <h1><span id="element"></span></h1>
         <div id="d2">
-            <img src="{{url_for('static',filename=sel_dist.image_path)}}" alt="{{sel_dist.name}}" title="{{sel_dist.name}}" width="400" height="300">
+            <img src="{{ url_for('static', filename=sel_dist.image_path) }}" alt="{{ sel_dist.name }}" title="{{ sel_dist.name }}" width="400" height="300">
         </div>
-        <br>
-        <br>
         <div id="d1">
             <p><span id="description"></span></p>
         </div>
-        <button onclick="location.href='{{ url_for('home') }}';" title="redirects to home page">Home</button>
+
+        <section class="taluk-explorer" aria-labelledby="taluk-heading">
+            <h2 id="taluk-heading">Explore {{ sel_dist.name }} taluks</h2>
+            <label for="taluk-select">Select a taluk</label>
+            <select id="taluk-select">
+                {% for taluk in taluk_details %}
+                <option value="{{ loop.index0 }}">{{ taluk.name }}</option>
+                {% endfor %}
+            </select>
+
+            <div class="language-switch-row">
+                <span>English</span>
+                <label class="language-switch-control">
+                    <input id="language-toggle" type="checkbox" role="switch" aria-label="Show taluk details in Kannada">
+                    <span class="language-switch-track" aria-hidden="true"></span>
+                </label>
+                <span lang="kn">ಕನ್ನಡ</span>
+            </div>
+
+            <div class="taluk-content">
+                <article class="taluk-details">
+                    {% set selected_taluk = taluk_details[0] if taluk_details else none %}
+                    <h3 id="taluk-name">{{ selected_taluk.profile.name_kn if selected_taluk and selected_taluk.profile.name_kn else selected_taluk.name if selected_taluk else 'Taluk' }}</h3>
+                    <p id="taluk-context">{{ ('Taluk-specific profile: ' ~ selected_taluk.name) if selected_taluk and selected_taluk.profile.is_specific else ('District context: ' ~ sel_dist.name ~ ' district; local details are being verified.') }}</p>
+                    <dl class="taluk-facts">
+                        <div><dt data-en="Agriculture" data-kn="ಕೃಷಿ">Agriculture</dt><dd id="taluk-agriculture">{{ selected_taluk.profile.en.get('agriculture', 'Information is not available.') if selected_taluk else 'Information is not available.' }}</dd></div>
+                        <div><dt data-en="Food" data-kn="ಆಹಾರ">Food</dt><dd id="taluk-food">{{ selected_taluk.profile.en.get('food', 'Information is not available.') if selected_taluk else 'Information is not available.' }}</dd></div>
+                        <div><dt data-en="Local culture" data-kn="ಸ್ಥಳೀಯ ಸಂಸ್ಕೃತಿ">Local culture</dt><dd id="taluk-culture">{{ selected_taluk.profile.en.get('culture', 'Information is not available.') if selected_taluk else 'Information is not available.' }}</dd></div>
+                        <div><dt data-en="Geography" data-kn="ಭೌಗೋಳಿಕತೆ">Geography</dt><dd id="taluk-geography">{{ selected_taluk.profile.en.get('geography', 'Information is not available.') if selected_taluk else 'Information is not available.' }}</dd></div>
+                        <div><dt data-en="History" data-kn="ಇತಿಹಾಸ">History</dt><dd id="taluk-history">{{ selected_taluk.profile.en.get('history', 'Information is not available.') if selected_taluk else 'Information is not available.' }}</dd></div>
+                        <div><dt data-en="Economy & public life" data-kn="ಆರ್ಥಿಕತೆ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಜೀವನ">Economy &amp; public life</dt><dd id="taluk-economy-politics">{{ selected_taluk.profile.en.get('economy_politics', 'Taluk-level industry and political details are not available yet.') if selected_taluk else 'Information is not available.' }}</dd></div>
+                    </dl>
+                    <ul id="taluk-sources" class="taluk-sources" aria-label="Sources"></ul>
+                </article>
+            </div>
+        </section>
+
+        <button onclick="location.href='{{ url_for('home') }}';" title="Return to district selection">Home</button>
     </center>
-     <script>
-    var titleTyped = new Typed('#element', {
-      strings: ['{{sel_dist.name}}', '{{sel_dist.name}} district', '{{sel_dist.name}} district of Karnataka'],
-      typeSpeed: 45,
-        backSpeed: 20,
-        loop: true
-    });
-    var descTyped = new Typed('#description', {
-      strings: ['{{sel_dist.description}}'],
-      typeSpeed: 30,
-    });
-  </script>
+
+    <script>
+        new Typed('#element', {
+            strings: {{ [sel_dist.name, sel_dist.name ~ ' district', sel_dist.name ~ ' district of Karnataka'] | tojson }},
+            typeSpeed: 45,
+            backSpeed: 20,
+            loop: true
+        });
+        new Typed('#description', {
+            strings: [{{ sel_dist.description | tojson }}],
+            typeSpeed: 30
+        });
+
+        const taluks = {{ taluk_details | tojson }};
+        const districtName = {{ sel_dist.name | tojson }};
+        const talukSelect = document.getElementById('taluk-select');
+        const languageToggle = document.getElementById('language-toggle');
+        const factFields = ['agriculture', 'food', 'culture', 'geography', 'history', 'economy_politics'];
+        const factLabels = {
+            agriculture: { en: 'Agriculture', kn: 'ಕೃಷಿ' },
+            food: { en: 'Food', kn: 'ಆಹಾರ' },
+            culture: { en: 'Local culture', kn: 'ಸ್ಥಳೀಯ ಸಂಸ್ಕೃತಿ' },
+            geography: { en: 'Geography', kn: 'ಭೌಗೋಳಿಕತೆ' },
+            history: { en: 'History', kn: 'ಇತಿಹಾಸ' },
+            economy_politics: { en: 'Economy & public life', kn: 'ಆರ್ಥಿಕತೆ ಮತ್ತು ಸಾರ್ವಜನಿಕ ಜೀವನ' }
+        };
+        let currentLanguage = localStorage.getItem('taluk-language') === 'kn' ? 'kn' : 'en';
+        languageToggle.checked = currentLanguage === 'kn';
+
+        function unavailableText(field) {
+            if (currentLanguage === 'kn') {
+                return `${factLabels[field].kn} ಕುರಿತು ಪರಿಶೀಲಿತ ತಾಲ್ಲೂಕು ಮಟ್ಟದ ಮಾಹಿತಿ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ.`;
+            }
+            return `Verified taluk-level ${factLabels[field].en.toLowerCase()} details are not available yet.`;
+        }
+
+        function updateSources(sources) {
+            const list = document.getElementById('taluk-sources');
+            list.replaceChildren();
+            sources.forEach(source => {
+                const item = document.createElement('li');
+                const link = document.createElement('a');
+                link.href = source.url;
+                link.textContent = source.label;
+                link.target = '_blank';
+                link.rel = 'noreferrer';
+                item.appendChild(link);
+                list.appendChild(item);
+            });
+        }
+
+        function showTaluk(index) {
+            const taluk = taluks[Number(index)];
+            if (!taluk) return;
+
+            const profile = taluk.profile[currentLanguage];
+            const isSpecific = taluk.profile.is_specific;
+            document.getElementById('taluk-name').textContent =
+                currentLanguage === 'kn' && taluk.profile.name_kn ? taluk.profile.name_kn : taluk.name;
+            document.getElementById('taluk-context').textContent = currentLanguage === 'kn'
+                ? (isSpecific ? 'ಮೂಲಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿದ ತಾಲ್ಲೂಕು ವಿವರಗಳು' : `ಜಿಲ್ಲಾ ಹಿನ್ನೆಲೆ: ${districtName} · ಸ್ಥಳೀಯ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ`)
+                : (isSpecific ? `Taluk-specific profile: ${taluk.name}` : `District context: ${districtName} district; local details are being verified.`);
+
+            factFields.forEach(field => {
+                const value = profile && profile[field];
+                const elementId = field === 'economy_politics' ? 'taluk-economy-politics' : `taluk-${field}`;
+                document.getElementById(elementId).textContent = value || unavailableText(field);
+            });
+            document.querySelectorAll('.taluk-facts dt').forEach(label => {
+                label.textContent = label.dataset[currentLanguage];
+            });
+            updateSources(taluk.profile.sources || []);
+
+        }
+
+        talukSelect.addEventListener('change', event => showTaluk(event.target.value));
+        languageToggle.addEventListener('change', () => {
+            currentLanguage = languageToggle.checked ? 'kn' : 'en';
+            localStorage.setItem('taluk-language', currentLanguage);
+            showTaluk(talukSelect.value);
+        });
+        showTaluk(talukSelect.value);
+
+    </script>
 </body>
 </html>

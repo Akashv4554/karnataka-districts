@@ -3,59 +3,198 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Karnataka District Explorer</title>
     <link rel="stylesheet" href="{{url_for('static', filename='css/home.css')}}">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Cursive:wght@400..700&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Cursive:wght@400..700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3-geo@3/dist/d3-geo.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/district-map.js') }}" defer></script>
 </head>
 <body>
-    <header>
+    <header class="site-header">
+      <div class="state-mark" aria-hidden="true">KA</div>
+      <div>
+        <p class="eyebrow">Karnataka · 31 districts</p>
         <h1><span id="element"></span></h1>
+      </div>
     </header>
-    <main>
+    <main class="explorer">
+      <section class="map-panel" aria-labelledby="map-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Explore the state</p>
+            <h2 id="map-heading">Choose a district</h2>
+          </div>
+          <span class="district-count">31 districts</span>
+        </div>
+        <div class="map-frame">
+          <svg id="district-map"
+            viewBox="0 0 800 640"
+            role="img"
+            aria-label="Map of Karnataka districts. Select a district to open its page."
+            aria-busy="true"
+                    data-district-keys="{{ map_district_keys | tojson | forceescape }}"
+                    data-district-names="{{ map_district_names | tojson | forceescape }}">
+            <text class="map-loading" x="50%" y="50%" text-anchor="middle">Loading district map…</text>
+          </svg>
+        </div>
+        <p id="map-status" class="map-status" role="status" aria-live="polite">Loading district boundaries</p>
+        <p class="map-credit">District boundaries: <a href="https://github.com/yashveeeeeeer/india-geodata" target="_blank" rel="noreferrer">India Geodata</a></p>
+      </section>
+
+      <section class="district-gallery" aria-labelledby="gallery-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">District stories</p>
+            <h2 id="gallery-heading">Karnataka in five frames</h2>
+          </div>
+          <span class="district-count">01 / 05</span>
+        </div>
+        <figure class="district-slideshow" id="district-slideshow" data-slide-index="0">
+          <div class="district-slide-frame">
+            <img id="district-slide-image"
+              src="{{ url_for('static', filename='images/taluk-agriculture.jpg') }}"
+              alt="A farmer tending a rice field in India"
+              width="1260"
+              height="750">
+          </div>
+          <figcaption>
+            <div class="slide-caption-heading">
+              <span class="slide-kicker">Regional context</span>
+              <strong id="district-slide-title">Agriculture</strong>
+            </div>
+            <a id="district-slide-credit" href="https://www.pexels.com/photo/south-asian-farmer-working-in-rice-fields-29039800/" target="_blank" rel="noreferrer">Photo: Alex Jaison · Pexels</a>
+            <button class="slideshow-toggle" id="district-slideshow-toggle" type="button" aria-label="Pause slideshow">Pause</button>
+          </figcaption>
+        </figure>
+      </section>
+
+      <aside class="selection-panel" aria-labelledby="selection-heading">
+        <p class="eyebrow">Direct access</p>
+        <h2 id="selection-heading">Open a district</h2>
+        <p class="selection-copy">Pick a name if you prefer not to use the map.</p>
         <form method="POST">
-            <label for="dist">select a district</label>
-            <select id="dist" name="dist">
-                <option value="bagalkote">bagalkote</option>
-                <option value="belagavi">belagavi</option>
-                <option value="bengaluru urban">bengaluru urban</option>
-                <option value="bengaluru rural">bengaluru rural</option>
-                <option value="bidar">bidar</option>
-                <option value="chamarajanagara">chamarajanagara</option>
-                <option value="chikkaballapura">chikkaballapura</option>
-                <option value="chikkamagaluru">chikkamagaluru</option>
-                <option value="chitradurga">chitradurga</option>
-                <option value="dakshina kannada">dakshina kannada</option>
-                <option value="davanagere">davanagere</option>
-                <option value="gadag">gadag</option>
-                <option value="hassan">hassan</option>
-                <option value="haveri">haveri</option>
-                <option value="kolar">kolar</option>
-                <option value="koppal">koppal</option>
-                <option value="mandya">mandya</option>
-                <option value="mysuru">mysuru</option>
-                <option value="raichur">raichur</option>
-                <option value="ramanagara">ramanagara</option>
-                <option value="shivamogga">shivamogga</option>
-                <option value="tumakuru">tumakuru</option>
-                <option value="udupi">udupi</option>
-                <option value="uttara kannada">uttara kannada</option>
-                <option value="vijayanagara">vijayanagara</option>
-                <option value="yadgir">yadgir</option>
-            </select>
-            <button type="submit">get data</input>
+          <label for="dist">District</label>
+          <select id="dist" name="dist">
+            {% for key, district in dist.items() %}
+            <option value="{{ key }}">{{ district.name }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Open district <span aria-hidden="true">→</span></button>
         </form>
+      </aside>
     </main>
-        
+
     <script>
-    var typed = new Typed('#element', {
-      strings: ['kannada', 'karunadu', 'kannadiga', 'karnataka'],
-      typeSpeed: 45,
-      backSpeed: 20,
-      loop: true
-    });
-  </script>
+      new Typed('#element', {
+        strings: [
+          'ಕರ್ನಾಟಕವೇ ನಮ್ಮ ಹೆಮ್ಮೆ',
+          'ಕನ್ನಡ ನಾಡು, ಕನ್ನಡ ನುಡಿ',
+          'ಕರುನಾಡು ಕಲೆ ಸಂಸ್ಕೃತಿಯ ನೆಲೆ',
+          'ಒಂದೇ ಕರ್ನಾಟಕ, ಅನೇಕ ಸೌಂದರ್ಯ',
+          'ಸಹ್ಯಾದ್ರಿಯ ಮಡಿಲು, ಕರುನಾಡಿನ ಸೊಬಗು',
+          'ಹಂಪಿಯ ಕಲ್ಲುಗಳಲ್ಲಿ ಇತಿಹಾಸದ ನುಡಿ',
+          'ಮೈಸೂರು ದಸರಾ ನಮ್ಮ ನಾಡಿನ ವೈಭವ',
+          'ಕನ್ನಡ ಉಳಿಸಿ, ಕನ್ನಡ ಬೆಳೆಸಿ',
+          'ಜಲ, ನೆಲ, ಜನ: ಕರ್ನಾಟಕದ ಬಲ',
+          'ವಿಭಿನ್ನ ಜಿಲ್ಲೆಗಳು, ಒಂದೇ ಕರುನಾಡು',
+          'ಕಾವೇರಿಯ ತೀರದಿಂದ ಕರಾವಳಿಯವರೆಗೆ ಕನ್ನಡದ ಕಂಪು',
+          'ಕನ್ನಡ ನಾಡಿಗೆ ನಮ್ಮ ವಂದನೆ'
+        ],
+        typeSpeed: 48,
+        backSpeed: 24,
+        backDelay: 1400,
+        loop: true,
+        smartBackspace: true
+      });
+
+      const districtSlides = [
+        {
+          title: 'Agriculture',
+          image: {{ url_for('static', filename='images/taluk-agriculture.jpg') | tojson }},
+          alt: 'A farmer tending a rice field in India',
+          credit: 'Photo: Alex Jaison · Pexels',
+          source: 'https://www.pexels.com/photo/south-asian-farmer-working-in-rice-fields-29039800/'
+        },
+        {
+          title: 'Food',
+          image: {{ url_for('static', filename='images/taluk-food.jpg') | tojson }},
+          alt: 'Jolada rotti served with chutney',
+          credit: 'Photo: Zoshua Colah · Unsplash License',
+          source: 'https://unsplash.com/photos/dosa-with-chutney-and-sambar-breakfast-VIqcVqZ1uxM'
+        },
+        {
+          title: 'Local culture',
+          image: {{ url_for('static', filename='images/taluk-culture.jpg') | tojson }},
+          alt: 'Yakshagana performer in traditional costume',
+          credit: 'Photo: Vineeth Unni · Pexels',
+          source: 'https://www.pexels.com/photo/traditional-yakshagana-performer-with-mask-31386512/'
+        },
+        {
+          title: 'Geography',
+          image: {{ url_for('static', filename='images/taluk-geography.jpg') | tojson }},
+          alt: 'Green hills in Karnataka’s Western Ghats',
+          credit: 'Photo: Rahul · Unsplash License',
+          source: 'https://unsplash.com/photos/green-mountains-under-white-clouds-during-daytime-WQAzQyRo2Fc'
+        },
+        {
+          title: 'History',
+          image: {{ url_for('static', filename='images/taluk-history.jpg') | tojson }},
+          alt: 'Ancient temple ruins in Hampi, Karnataka',
+          credit: 'Photo: Roman Saienko · Pexels',
+          source: 'https://www.pexels.com/photo/ancient-ruins-and-temple-in-hampi-india-37609558/'
+        }
+      ];
+      const slideshow = document.getElementById('district-slideshow');
+      const slideImage = document.getElementById('district-slide-image');
+      const slideTitle = document.getElementById('district-slide-title');
+      const slideCredit = document.getElementById('district-slide-credit');
+      const slideCounter = document.querySelector('.district-gallery .district-count');
+      const slideshowToggle = document.getElementById('district-slideshow-toggle');
+      let currentSlide = 0;
+      let slideshowTimer = null;
+
+      function showDistrictSlide(index) {
+        const slide = districtSlides[index];
+        slideImage.classList.add('is-changing');
+        slideImage.src = slide.image;
+        slideImage.alt = slide.alt;
+        slideTitle.textContent = slide.title;
+        slideCredit.textContent = slide.credit;
+        slideCredit.href = slide.source;
+        slideCounter.textContent = `${String(index + 1).padStart(2, '0')} / ${districtSlides.length}`;
+        slideshow.dataset.slideIndex = String(index);
+        slideImage.onload = () => requestAnimationFrame(() => slideImage.classList.remove('is-changing'));
+      }
+
+      function startDistrictSlideshow() {
+        slideshowTimer = window.setInterval(() => {
+          currentSlide = (currentSlide + 1) % districtSlides.length;
+          showDistrictSlide(currentSlide);
+        }, 1000);
+        slideshowToggle.textContent = 'Pause';
+        slideshowToggle.setAttribute('aria-label', 'Pause slideshow');
+      }
+
+      districtSlides.forEach(slide => {
+        const preload = new Image();
+        preload.src = slide.image;
+      });
+      startDistrictSlideshow();
+      slideshowToggle.addEventListener('click', () => {
+        if (slideshowTimer !== null) {
+          window.clearInterval(slideshowTimer);
+          slideshowTimer = null;
+          slideshowToggle.textContent = 'Play';
+          slideshowToggle.setAttribute('aria-label', 'Play slideshow');
+          return;
+        }
+        startDistrictSlideshow();
+      });
+    </script>
 </body>
 </html>

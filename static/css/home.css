@@ -1,64 +1,403 @@
-/* Heading styles */
-h1 {
-  padding: 50px;
-  background-color: red;
-  color: yellow;
-  font-family: 'Edu NSW ACT Cursive', cursive;
-  text-align: center;
+:root {
+  color-scheme: light;
+  --ink: #241515;
+  --muted: #66504d;
+  --line: #b00000;
+  --paper: #fff8e1;
+  --white: #fffdf6;
+  --red: #b00000;
+  --red-dark: #790000;
+  --gold: #d6a52e;
+  --yellow: #f0c84b;
 }
 
-/* Main container */
-main {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  background-color: black;
-  padding: 40px;
-  border: 20px solid rgb(12, 100, 125);
-  border-radius: 5%;
-  margin: 60px 60px 60px 6%;
+* {
+  box-sizing: border-box;
 }
 
-/* Label styling */
-label {
-  color: white;
-  font-family: serif;
-  font-size: 20px;
-  display: block;
-  margin-bottom: 10px;
-}
-
-/* Dropdown styling */
-select {
-  font-size: 18px;
-  padding: 8px 12px;
-  margin-bottom: 20px;
-  border-radius: 8px;
-  outline: none;
-  border: 1px solid #ccc;
-}
-
-/* Submit button styling */
-button[type="submit"] {
-  font-size: 18px;
-  padding: 10px 20px;
-  background-color: crimson;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  cursor:progress;
-  transition: background-color 0.3s ease;
-}
-
-button[type="submit"]:hover {
-  background-color: darkred;
-  font-size: 20px;
-}
-
-/* Optional: body background */
 body {
+  min-width: 320px;
+  min-height: 100vh;
   margin: 0;
-  font-family: 'Edu NSW ACT Cursive', cursive;
-  background: linear-gradient(to right, #232526, #414345);
-  color: white;
+  color: var(--ink);
+  background-color: var(--paper);
+  font-family: 'Edu NSW ACT Cursive', 'Noto Sans Kannada', cursive;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 126px;
+  padding: 20px max(18px, calc((100% - 1176px) / 2));
+  border-bottom: 5px solid var(--yellow);
+  color: var(--yellow);
+  background: var(--red);
+  animation: arrive 500ms ease-out both;
+}
+
+.state-mark {
+  display: grid;
+  width: 52px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 2px solid var(--yellow);
+  border-radius: 50%;
+  color: var(--yellow);
+  font-family: 'Edu NSW ACT Cursive', 'Noto Sans Kannada', cursive;
+  font-size: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.site-header .eyebrow {
+  color: var(--yellow);
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  min-height: 1.35em;
+  margin-bottom: 0;
+  color: var(--yellow);
+  font-family: 'Edu NSW ACT Cursive', 'Noto Sans Kannada', cursive;
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-shadow: 2px 2px 4px #333;
+}
+
+.explorer {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, .85fr);
+  gap: 22px;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px 36px;
+  animation: arrive 600ms 80ms ease-out both;
+}
+
+.map-panel,
+.district-gallery,
+.selection-panel {
+  border: 4px solid var(--red);
+  border-radius: 15px;
+  background: #fff3c4;
+}
+
+.map-panel {
+  min-width: 0;
+  padding: 22px 24px 14px;
+}
+
+.district-gallery {
+  min-width: 0;
+  align-self: start;
+  padding: 22px 20px 14px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panel-heading h2,
+.district-gallery h2,
+.selection-panel h2 {
+  margin-bottom: 0;
+  color: var(--red);
+  font-family: 'Edu NSW ACT Cursive', 'Noto Sans Kannada', cursive;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.district-slideshow {
+  margin: 16px 0 0;
+  overflow: hidden;
+  border: 2px solid var(--red);
+  border-radius: 10px;
+  background: #fff3c4;
+}
+
+.district-slide-frame {
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #ead9a6;
+}
+
+.district-slide-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 300ms ease, transform 500ms ease;
+}
+
+.district-slide-frame img.is-changing {
+  opacity: .35;
+  transform: scale(1.025);
+}
+
+.district-slideshow figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  text-align: left;
+}
+
+.slide-caption-heading {
+  display: grid;
+  gap: 2px;
+}
+
+.slide-kicker {
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+#district-slide-title {
+  color: var(--red);
+  font-size: 17px;
+}
+
+#district-slide-credit {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: right;
+}
+
+.district-gallery .slideshow-toggle {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 72px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.district-count {
+  padding: 6px 9px;
+  border: 2px solid var(--red);
+  border-radius: 8px;
+  color: var(--red-dark);
+  background: var(--yellow);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.map-frame {
+  display: grid;
+  min-height: 410px;
+  margin-top: 16px;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--red);
+  border-radius: 10px;
+  background-color: #fff8e1;
+  background-image: linear-gradient(135deg, transparent 49.8%, #f9e9aa 50%, transparent 50.2%);
+  background-size: 32px 32px;
+}
+
+#district-map {
+  display: block;
+  width: min(100%, 760px);
+  height: auto;
+  max-height: 620px;
+  overflow: visible;
+}
+
+.district-shape {
+  stroke: #fff8e1;
+  stroke-width: 1.35px;
+  stroke-linejoin: round;
+  transition: fill 140ms ease, filter 140ms ease;
+}
+
+.district-link:hover .district-shape,
+.district-link:focus .district-shape {
+  fill: var(--red-dark);
+  filter: drop-shadow(0 2px 2px rgb(29 43 43 / 22%));
+}
+
+.district-link:focus {
+  outline: none;
+}
+
+.district-link:focus .district-shape {
+  stroke: var(--ink);
+  stroke-width: 2.5px;
+}
+
+.district-color-0 { fill: #c62828; }
+.district-color-1 { fill: #f9d342; }
+.district-color-2 { fill: #e45b52; }
+.district-color-3 { fill: #e3b62f; }
+.district-color-4 { fill: #f08a72; }
+
+.map-loading {
+  fill: var(--muted);
+  font: 16px 'Edu NSW ACT Cursive', 'Noto Sans Kannada', cursive;
+}
+
+.map-status {
+  min-height: 21px;
+  margin: 9px 0 3px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.map-credit {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.map-credit a {
+  color: var(--red);
+}
+
+.selection-panel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 1.3fr);
+  gap: 8px 24px;
+  align-items: center;
+  padding: 18px 22px;
+}
+
+.selection-copy {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.selection-panel form {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px;
+  gap: 8px 12px;
+  align-items: end;
+}
+
+form label {
+  display: block;
+  grid-column: 1 / -1;
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+select,
+button {
+  width: 100%;
+  min-height: 44px;
+  border: 2px solid var(--red);
+  border-radius: 8px;
+  font: inherit;
+}
+
+select {
+  padding: 0 10px;
+  color: #000;
+  background: var(--white);
+}
+
+button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding: 0 13px;
+  border-color: var(--red);
+  color: var(--yellow);
+  background: var(--red);
+  cursor: pointer;
+  font-weight: 700;
+  transition: background-color 140ms ease;
+}
+
+.selection-panel button {
+  grid-column: 2;
+  margin-top: 0;
+}
+
+button:hover {
+  color: var(--red);
+  background: var(--yellow);
+}
+
+button span {
+  font-size: 20px;
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    min-height: 112px;
+    padding: 16px 18px;
+  }
+
+  h1 {
+    font-size: 1.7rem;
+  }
+
+  .explorer {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 0 14px 24px;
+  }
+
+  .map-panel {
+    padding: 17px 14px 12px;
+  }
+
+  .district-gallery {
+    padding: 17px 14px 12px;
+  }
+
+  .map-frame {
+    min-height: 260px;
+  }
+
+  .map-frame {
+    min-height: 260px;
+  }
+
+  .selection-panel {
+    grid-column: auto;
+    display: block;
+    padding: 18px;
+  }
+
+  .selection-panel form {
+    display: block;
+  }
+
+  .selection-panel button {
+    margin-top: 12px;
+  }
 }
